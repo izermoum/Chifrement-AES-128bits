@@ -134,31 +134,6 @@ The script performs the following steps:
 7.  Elaborates `AES_tb_conf`.
 8.  Runs the simulation with a configured stop time of `100 us`.
 9.  Writes the waveform to `aes_simulation.ghw`.
-10. Opens the waveform in GTKWave.
-
-The script must include an elaboration command before simulation:
-
-``` bash
-ghdl -e --std=08 \
-  --work=LIB_BENCH \
-  --workdir="$LIB_BENCH" \
-  -P"$LIB_AES" \
-  -P"$LIB_RTL" \
-  AES_tb_conf
-```
-
-The simulation command then runs the elaborated testbench:
-
-``` bash
-ghdl -r --std=08 \
-  --work=LIB_BENCH \
-  --workdir="$LIB_BENCH" \
-  -P"$LIB_AES" \
-  -P"$LIB_RTL" \
-  AES_tb_conf \
-  --stop-time=100us \
-  --wave=aes_simulation.ghw
-```
 
 ## 7. Open the waveform manually
 
@@ -184,46 +159,3 @@ A commonly used AES-128 known-answer test vector is:
 The plaintext is 16 bytes (128 bits), matching the AES block size.
 Compare the ciphertext produced by the VHDL design with the expected
 ciphertext above.
-
-## 9. Understand common messages
-
-### `file 'aes_tb_conf' does not exist`
-
-The testbench has not been elaborated. Add the `ghdl -e` command shown
-in section 6 before the `ghdl -r` command.
-
-### `NUMERIC_STD.TO_INTEGER: metavalue detected`
-
-A signal passed to `TO_INTEGER` contains an undefined value at that
-simulation moment (often during initialization at time zero). It is a
-warning, not automatically proof of an incorrect AES result. Investigate
-it if it persists or affects the output.
-
-### `simulation stopped by --stop-time @100us`
-
-The simulation reached the time limit configured in the script. This
-message alone does not prove that the test passed; check the testbench's
-expected-result comparison and the observed ciphertext.
-
-### macOS linker version warnings
-
-Warnings that an object file was built for a newer macOS version
-indicate a build-target mismatch. If elaboration and simulation
-complete, they may not prevent the run from working. For a clean setup,
-use a GHDL build targeting the installed macOS version.
-
-## Final checklist
-
--   [ ] Homebrew is installed.
--   [ ] GTK+ 3 dependencies are installed.
--   [ ] GHDL is installed and `ghdl --version` works.
--   [ ] GTKWave launches.
--   [ ] `cprojet_ghdl.sh` is executable.
--   [ ] The script compiles and elaborates the testbench.
--   [ ] The simulation generates `aes_simulation.ghw`.
--   [ ] GTKWave opens the waveform.
--   [ ] The AES ciphertext matches the expected test vector.
-
-**Result:** The project uses GHDL for VHDL analysis, elaboration, and
-simulation, and GTKWave for waveform inspection, replacing the
-ModelSim/QuestaSim workflow.
