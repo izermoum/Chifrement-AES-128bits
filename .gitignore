@@ -1,0 +1,15 @@
+
+# GHDL build artifacts
+/build/
+
+# Simulation waveforms
+*.ghw
+*.vcd
+*.fst
+
+# macOS
+.DS_Store
+
+# VS Code
+.vscode/
+
